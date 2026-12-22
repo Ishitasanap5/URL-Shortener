@@ -23,7 +23,7 @@ A URL shortening service built with **Java 21** and **Spring Boot**, designed fo
 ```mermaid
 graph TD
     Client -->|POST /shorten| API[Spring Boot API]
-    Client -->|GET /{shortCode}| API
+    Client -->|"GET /{shortCode}"| API
 
     API -->|Rate Limit| Redis[(Redis)]
     API -->|Shorten / Lookup| Service[UrlShortenerService]
@@ -32,7 +32,7 @@ graph TD
     Service -->|Persistence & fallback| PG[(PostgreSQL)]
     Service -->|Async click event| Kafka[(Kafka)]
     Kafka -->|Consumer group| AnalyticsDB[(Click Analytics / DB)]
-    API -->|GET /analytics/{shortCode}| Service
+    API -->|"GET /analytics/{shortCode}"| Service
 ```
 
 ### Key Components
@@ -58,7 +58,7 @@ Returns aggregated click counts, daily trends, and referrer breakdowns.
 
 ### Local (Docker Compose)
 ```bash
-git clone [https://github.com/Ishitasanap5/URL-Shortener.git](https://github.com/Ishitasanap5/URL-Shortener.git)
+git clone https://github.com/Ishitasanap5/URL-Shortener.git
 cd URL-Shortener
 cp .env.example .env
 docker compose up --build
