@@ -47,8 +47,13 @@ public class KafkaConfig {
         props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
         props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
         props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
-        // Ensure no message is silently dropped on broker failure
-        props.put(ProducerConfig.ACKS_CONFIG, "1");
+
+        props.put(ProducerConfig.ACKS_CONFIG, "all");
+        // Redirects must not stall when Kafka is down: fail the send quickly
+        // (the default max.block.ms is 60s). Failures are logged by the producer service.
+        props.put(ProducerConfig.MAX_BLOCK_MS_CONFIG, 2000);
+        props.put(ProducerConfig.DELIVERY_TIMEOUT_MS_CONFIG, 5000);
+        props.put(ProducerConfig.REQUEST_TIMEOUT_MS_CONFIG, 3000);
         return new DefaultKafkaProducerFactory<>(props);
     }
 

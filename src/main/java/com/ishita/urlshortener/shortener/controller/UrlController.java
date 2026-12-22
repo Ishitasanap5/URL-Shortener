@@ -5,6 +5,7 @@ import com.ishita.urlshortener.shortener.dto.ShortenRequest;
 import com.ishita.urlshortener.shortener.dto.ShortenResponse;
 import com.ishita.urlshortener.shortener.service.KafkaProducerService;
 import com.ishita.urlshortener.shortener.service.UrlShortenerService;
+import com.ishita.urlshortener.util.ClientIpResolver;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -21,6 +22,7 @@ public class UrlController {
 
     private final UrlShortenerService service;
     private final KafkaProducerService kafkaProducerService;
+    private final ClientIpResolver clientIpResolver;
 
     @PostMapping("/shorten")
     public ResponseEntity<ShortenResponse> shortenUrl(
@@ -40,7 +42,7 @@ public class UrlController {
 
         ClickEventMessage event = new ClickEventMessage(
                 shortCode,
-                request.getRemoteAddr(),
+                clientIpResolver.resolve(request),
                 request.getHeader("User-Agent"),
                 request.getHeader("Referer"),
                 Instant.now()
@@ -50,4 +52,5 @@ public class UrlController {
 
         response.sendRedirect(originalUrl);
     }
+
 }

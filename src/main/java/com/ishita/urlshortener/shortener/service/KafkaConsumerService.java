@@ -21,7 +21,6 @@ public class KafkaConsumerService {
     @KafkaListener(
             topics = "click-events",
             containerFactory = "kafkaListenerContainerFactory"
-            // groupId removed — inherited from ConsumerFactory via KafkaConfig
     )
     public void consume(String message) {
         try {
@@ -33,8 +32,6 @@ public class KafkaConsumerService {
                         "Anomaly detected — shortCode={}, ip={}, score={}",
                         event.getShortCode(), event.getIpAddress(), score
                 );
-                // Not returning here intentionally: still persist the event
-                // so analytics counts remain accurate; anomaly is flagged in logs
             }
 
             ClickEvent entity = ClickEvent.builder()
@@ -48,13 +45,8 @@ public class KafkaConsumerService {
             clickEventRepository.save(entity);
 
         } catch (Exception ex) {
-            // Logging the raw message helps replay/debug from dead-letter topic
             log.error("Failed to process Kafka message: {}", message, ex);
-            // DefaultErrorHandler in KafkaConfig will retry 2x with 1s backoff
-            // before routing to dead-letter if configured
             throw new RuntimeException(ex);
-            // Re-throw so Spring's error handler gets it and retries/DLQs.
-            // Swallowing here would silently ack a bad message.
         }
     }
 }

@@ -19,30 +19,30 @@ public class RateLimiterService {
     private static final String KEY_PREFIX = "rate_limit:";
 
     public boolean isAllowed(String ip) {
-
         String key = KEY_PREFIX + ip;
 
-        Long count = redisService.increment(key);
+        try {
+            Long count = redisService.increment(key);
 
-        if (count == null) {
-            // Redis returned null — fail open to avoid blocking all traffic
-            // on a Redis outage. Log and monitor this.
-            log.error("Redis returned null for increment on key={}. Failing open.", key);
+            if (count == null) {
+                log.error("Redis returned null for increment on key={}. Failing open.", key);
+                return true;
+            }
+
+            if (count == 1) {
+                redisService.expire(key, WINDOW);
+            }
+
+            if (count > MAX_REQUESTS) {
+                log.warn("Rate limit exceeded for ip={}, count={}", ip, count);
+                return false;
+            }
+
+            return true;
+
+        } catch (RuntimeException ex) {
+            log.error("Redis unavailable for rate limiting on key={}. Failing open.", key, ex);
             return true;
         }
-
-        if (count == 1) {
-            // First request in this window — set expiry.
-            // This must happen immediately after the first increment,
-            // not on every call, to avoid resetting the TTL on each request.
-            redisService.expire(key, WINDOW);
-        }
-
-        if (count > MAX_REQUESTS) {
-            log.warn("Rate limit exceeded for ip={}, count={}", ip, count);
-            return false;
-        }
-
-        return true;
     }
 }

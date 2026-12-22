@@ -9,7 +9,8 @@ export default function Home() {
   const [copied, setCopied] = useState(false);
 
   const handleShorten = async () => {
-    if (!url) return;
+    const trimmedUrl = url.trim();
+    if (!trimmedUrl) return;
 
     try {
       setLoading(true);
@@ -17,7 +18,7 @@ export default function Home() {
       setResult(null);
       setCopied(false);
 
-      const data = await shortenUrl(url);
+      const data = await shortenUrl(trimmedUrl);
       setResult(data);
     } catch (e) {
       setError(e.message || "Failed to shorten URL. Try again.");
@@ -47,17 +48,18 @@ export default function Home() {
         {/* Main Card */}
         <div className="bg-white shadow-lg border border-gray-100 rounded-2xl p-6 space-y-4">
           <input
-            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-400 text-gray-700"
-            placeholder="Paste your long URL here..."
+            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-400 text-gray-700 disabled:bg-gray-50 disabled:cursor-not-allowed"
+            placeholder="Paste your long URL here (e.g., https://example.com)..."
             value={url}
+            disabled={loading}
             onChange={(e) => setUrl(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleShorten()}
           />
 
           <button
             onClick={handleShorten}
-            disabled={loading}
-            className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition disabled:opacity-50"
+            disabled={loading || !url.trim()}
+            className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? "Shortening..." : "Shorten URL"}
           </button>
@@ -71,22 +73,30 @@ export default function Home() {
         {result && (
           <div className="bg-white shadow-md border border-gray-100 rounded-2xl p-5 space-y-3">
             <p className="text-sm text-gray-500">Your short link</p>
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center justify-between gap-3 bg-gray-50 p-3 rounded-xl border border-gray-100">
               <a
                 href={result.shortUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="text-indigo-600 break-all font-medium hover:underline"
+                className="text-indigo-600 break-all font-medium hover:underline text-sm sm:text-base"
               >
                 {result.shortUrl}
               </a>
 
               <button
                 onClick={copyToClipboard}
-                className="px-3 py-1.5 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg font-medium transition"
+                className={`px-4 py-2 text-sm rounded-lg font-medium transition shrink-0 ${
+                  copied
+                    ? "bg-green-600 text-white"
+                    : "bg-gray-200 hover:bg-gray-300 text-gray-800"
+                }`}
               >
                 {copied ? "Copied!" : "Copy"}
               </button>
+            </div>
+            
+            <div className="text-xs text-gray-400 text-right pt-1">
+              Short code: <span className="font-mono text-gray-600 font-semibold">{result.shortCode}</span>
             </div>
           </div>
         )}

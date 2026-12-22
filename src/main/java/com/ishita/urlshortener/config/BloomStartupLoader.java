@@ -1,5 +1,8 @@
 package com.ishita.urlshortener.config;
 
+import com.ishita.urlshortener.shortener.model.Url;
+import com.ishita.urlshortener.shortener.repository.UrlRepository;
+import com.ishita.urlshortener.util.BloomFilter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationRunner;
@@ -8,9 +11,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import com.ishita.urlshortener.shortener.model.Url;
-import com.ishita.urlshortener.shortener.repository.UrlRepository;
-import com.ishita.urlshortener.util.BloomFilter;
 
 @Slf4j
 @Configuration

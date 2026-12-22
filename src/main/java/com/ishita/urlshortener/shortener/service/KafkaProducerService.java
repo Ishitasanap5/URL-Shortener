@@ -26,8 +26,6 @@ public class KafkaProducerService {
 
             CompletableFuture<SendResult<String, String>> future =
                     kafkaTemplate.send(TOPIC, event.getShortCode(), json);
-            // Keying by shortCode ensures all clicks for one URL
-            // go to the same partition — preserves ordering per URL
 
             future.whenComplete((result, ex) -> {
                 if (ex != null) {
@@ -35,8 +33,6 @@ public class KafkaProducerService {
                             "Failed to publish click event for shortCode={}: {}",
                             event.getShortCode(), ex.getMessage()
                     );
-                    // TODO: write to fallback outbox table if
-                    // analytics durability is required
                 } else {
                     log.debug(
                             "Click event published for shortCode={}, partition={}, offset={}",

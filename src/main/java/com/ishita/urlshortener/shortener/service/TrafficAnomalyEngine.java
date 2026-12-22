@@ -20,9 +20,9 @@ public class TrafficAnomalyEngine {
                 .orElse("");
 
         if (ua.isBlank()) {
-            score += 0.40; // missing UA — strong bot signal
+            score += 0.40;
         } else if (BOT_UA_SIGNALS.stream().anyMatch(ua::contains)) {
-            score += 0.60; // known scripted client
+            score += 0.60;
         }
 
         if (event.getReferrer() == null || event.getReferrer().isBlank()) {
